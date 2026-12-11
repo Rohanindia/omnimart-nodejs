@@ -1,0 +1,42 @@
+<header class="navbar">
+  <div class="logo">
+    <a href="/">OmniMart</a>
+  </div>
+
+  <nav class="nav-links">
+    <a href="/" <%- path === '/' ? 'class="active"' : '' %>>Home</a>
+    <a href="/categories" <%- path === '/categories' ? 'class="active"' : '' %>>Categories</a>
+    <a href="/products" <%- path === '/products' ? 'class="active"' : '' %>>Products</a>
+    <a href="/about" <%- path === '/about' ? 'class="active"' : '' %>>About</a>
+    <a href="/contact" <%- path === '/contact' ? 'class="active"' : '' %>>Contact</a>
+  </nav>
+
+  <form action="/products" method="GET" class="search-box">
+    <input type="text" name="search" placeholder="Search products..." value="<%= query.search || '' %>">
+  </form>
+
+  <div class="nav-actions">
+    <button class="cart-icon-btn" id="cartBtn" title="Cart">
+      🛒
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <% if (user) { %>
+      <div class="user-menu">
+        <div class="user-toggle">
+          👤 <%= user.name %> ▾
+        </div>
+        <div class="user-dropdown">
+          <a href="/account">📊 Dashboard</a>
+          <a href="/account/orders">📦 My Orders</a>
+          <a href="/account/profile">👤 Profile</a>
+          <% if (user.role === 'admin') { %><a href="/admin">⚙️ Admin Panel</a><% } %>
+          <% if (user.role === 'vendor') { %><a href="/vendor">🏪 Vendor Panel</a><% } %>
+          <a href="/logout" class="logout">🚪 Logout</a>
+        </div>
+      </div>
+    <% } else { %>
+      <a href="/login" class="login-btn">Login</a>
+    <% } %>
+  </div>
+</header>

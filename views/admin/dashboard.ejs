@@ -1,0 +1,129 @@
+<%- include('../partials/head', { charts: true }) %>
+<%- include('../partials/cart') %>
+<% const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; %>
+
+<div class="dashboard-layout">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>Dashboard Overview 📊</h1>
+      <p>Welcome back! Here's what's happening with your store</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-icon">💰</div>
+        <h3>Total Revenue</h3>
+        <div class="value">₹<%= h.money(totalRevenue) %></div>
+        <div class="change">↑ All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">📦</div>
+        <h3>Total Orders</h3>
+        <div class="value"><%= h.money(totalOrders) %></div>
+        <div class="change">↑ All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">👥</div>
+        <h3>Total Users</h3>
+        <div class="value"><%= h.money(totalUsers) %></div>
+        <div class="change">↑ Registered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">🏷️</div>
+        <h3>Products</h3>
+        <div class="value"><%= h.money(totalProducts) %></div>
+        <div class="change">↑ In catalog</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Sales Revenue (Monthly)</h3>
+        <canvas id="salesChart" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Order Status</h3>
+        <canvas id="orderPie"></canvas>
+      </div>
+    </div>
+
+    <div class="data-table">
+      <h3>Recent Orders</h3>
+      <table>
+        <thead>
+          <tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <% if (!recentOrders.length) { %>
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px">No orders yet</td></tr>
+          <% } else { recentOrders.forEach(order => { %>
+          <tr>
+            <td>#<%= order.id %></td>
+            <td><%= order.user_name %></td>
+            <td>₹<%= h.money(order.total_amount) %></td>
+            <td><%= h.fmtDate(order.created_at) %></td>
+            <td>
+              <select onchange="updateOrderStatus(<%= order.id %>, this.value)"
+                style="background:var(--dark-4);border:1px solid var(--border);color:white;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer">
+                <% statuses.forEach(s => { %>
+                  <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= h.ucfirst(s) %></option>
+                <% }) %>
+              </select>
+            </td>
+            <td><a href="/admin/orders#order-<%= order.id %>" style="color:var(--primary);font-size:13px">View →</a></td>
+          </tr>
+          <% }) } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+new Chart(document.getElementById('salesChart'), {
+  type: 'line',
+  data: {
+    labels: <%- h.json(monthly.map(r => MN[Number(String(r.m).slice(5, 7)) - 1] + ' ' + String(r.m).slice(2, 4))) %>,
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: <%- h.json(monthly.map(r => Math.round(Number(r.total) || 0))) %>,
+      borderColor: '#FF4F18', backgroundColor: 'rgba(255,79,24,0.1)',
+      fill: true, tension: 0.4, pointBackgroundColor: '#FF4F18'
+    }]
+  },
+  options: {
+    plugins: { legend: { labels: { color: '#A0A0B8' } } },
+    scales: {
+      x: { ticks: { color: '#606078' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: { ticks: { color: '#606078' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+    }
+  }
+});
+
+// statusCounts order: pending, processing, shipped, delivered, cancelled
+const sc = <%- h.json(statusCounts) %>;
+new Chart(document.getElementById('orderPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Delivered','Shipped','Processing','Pending','Cancelled'],
+    datasets: [{ data: [sc[3], sc[2], sc[1], sc[0], sc[4]], backgroundColor: ['#22C55E','#3b82f6','#F59E0B','#A0A0B8','#EF4444'] }]
+  },
+  options: { plugins: { legend: { labels: { color: '#A0A0B8' } } } }
+});
+
+function updateOrderStatus(orderId, status) {
+  fetch('/api/orders/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: orderId, status: status })
+  }).then(r => r.json()).then(d => {
+    if (d.success) showToast('✅ Order status updated!', 'success');
+    else showToast('⚠️ Could not update status', '');
+  });
+}
+</script>
+<script src="/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h2>🛒 Your Cart</h2>
+    <button class="cart-close" id="cartClose">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <% if (typeof full !== 'undefined' && full) { %>
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <span id="cartTotal">₹0</span>
+    </div>
+    <div class="cart-subtotal">
+      <span>Delivery</span>
+      <span style="color:var(--success)">FREE</span>
+    </div>
+    <div class="cart-total-row">
+      <span>Total</span>
+      <strong id="cartGrandTotal">₹0</strong>
+    </div>
+    <% } else { %>
+    <div class="cart-total-row">
+      <span>Total</span>
+      <strong id="cartTotal">₹0</strong>
+    </div>
+    <% } %>
+    <button class="checkout-btn" onclick="window.location.href='/checkout'">
+      Proceed to Checkout →
+    </button>
+  </div>
+</aside>

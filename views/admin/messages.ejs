@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+<%- include('../partials/cart') %>
+
+<div class="dashboard-layout">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>📩 Contact Messages</h1>
+      <p><%= messages.length %> message<%= messages.length != 1 ? 's' : '' %> from the contact form</p>
+    </div>
+
+    <div class="data-table">
+      <h3>Inbox</h3>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          <% if (!messages.length) { %>
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px">No messages yet</td></tr>
+          <% } else { messages.forEach(m => { %>
+          <tr>
+            <td>#<%= m.id %></td>
+            <td><%= m.name %></td>
+            <td style="color:var(--text-muted)"><a href="mailto:<%= m.email %>" style="color:inherit"><%= m.email %></a></td>
+            <td><%= m.subject %></td>
+            <td style="max-width:380px;white-space:pre-wrap"><%= m.message %></td>
+            <td><%= h.fmtDate(m.created_at) %></td>
+          </tr>
+          <% }) } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

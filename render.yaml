@@ -1,0 +1,26 @@
+# Render Blueprint - New > Blueprint > pick this repo
+services:
+  - type: web
+    name: omnimart
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SESSION_SECRET
+        generateValue: true
+      # Turso (hosted SQLite) - works on the free plan. Fill these in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
+    # --- Alternative: plain SQLite file on a persistent disk (needs a paid Render plan) ---
+    # Change plan to "starter", delete the two Turso keys above, and uncomment:
+    # disk:
+    #   name: omnimart-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add env var  DATABASE_URL = file:/var/data/omnimart.db

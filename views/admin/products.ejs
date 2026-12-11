@@ -1,0 +1,78 @@
+<%- include('../partials/head') %>
+<%- include('../partials/cart') %>
+
+<div class="dashboard-layout">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>🏷️ Products</h1>
+      <p>Manage your product catalog</p>
+    </div>
+
+    <% if (success) { %><div class="success-msg">✅ <%= success %></div><% } %>
+    <% if (error) { %><div class="error-msg">⚠️ <%= error %></div><% } %>
+
+    <div style="background:var(--dark-3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:28px">
+      <h3 style="font-family:var(--font-display);margin-bottom:20px">➕ Add New Product</h3>
+      <form method="POST" action="/admin/products">
+        <input type="hidden" name="product_id" value="">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+          <div class="form-group"><label>Product Name</label><input type="text" name="name" required></div>
+          <div class="form-group"><label>Brand</label><input type="text" name="brand"></div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category">
+              <option value="electronics">Electronics</option>
+              <option value="fashion">Fashion</option>
+              <option value="home">Home & Living</option>
+              <option value="sports">Sports</option>
+              <option value="books">Books</option>
+              <option value="beauty">Beauty</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Price (₹)</label><input type="number" name="price" step="0.01" required></div>
+          <div class="form-group"><label>Original Price (₹)</label><input type="number" name="original_price" step="0.01"></div>
+          <div class="form-group"><label>Stock</label><input type="number" name="stock" value="0"></div>
+        </div>
+        <div class="form-group"><label>Image URL (Unsplash, direct link, or images/yourfile.jpg)</label><input type="text" name="image" placeholder="https://images.unsplash.com/..."></div>
+        <div class="form-group"><label>Description</label><textarea name="description" rows="2"></textarea></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <input type="checkbox" name="is_featured" id="feat" style="accent-color:var(--primary);width:16px;height:16px">
+          <label for="feat">Mark as Featured Product</label>
+        </div>
+        <button type="submit" class="form-submit" style="max-width:180px">Add Product</button>
+      </form>
+    </div>
+
+    <div class="data-table">
+      <h3>All Products (<%= products.length %>)</h3>
+      <table>
+        <thead>
+          <tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Featured</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <% products.forEach(p => { %>
+          <tr>
+            <td><img src="<%= h.img(p.image) %>" style="width:44px;height:44px;border-radius:6px;object-fit:cover" onerror="this.onerror=null;this.src='<%= h.FALLBACK_IMG %>'"></td>
+            <td style="font-weight:500"><%= p.name %></td>
+            <td><%= h.ucfirst(p.category) %></td>
+            <td>₹<%= h.money(p.price) %></td>
+            <td><%= p.stock %></td>
+            <td><%= Number(p.is_featured) ? '⭐' : '-' %></td>
+            <td style="display:flex;gap:8px">
+              <a href="/product/<%= p.id %>" style="color:var(--primary);font-size:13px" target="_blank">View</a>
+              <a href="/admin/products?delete=<%= p.id %>" style="color:var(--danger);font-size:13px"
+                onclick="return confirm('Delete this product?')">Delete</a>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

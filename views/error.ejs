@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<%- include('partials/cart') %>
+<div style="text-align:center;padding:100px 20px;color:var(--text-muted)">
+  <div style="font-size:60px;margin-bottom:16px"><%= code === 404 ? '🔍' : '⚠️' %></div>
+  <h2 style="margin-bottom:8px;color:var(--text-primary)"><%= code %></h2>
+  <p style="margin-bottom:24px"><%= message %></p>
+  <a href="/" class="btn-primary" style="display:inline-flex">Back to Home →</a>
+</div>
+<%- include('partials/footer') %>
+<script src="/js/script.js"></script>
+</body>
+</html>

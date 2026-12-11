@@ -1,0 +1,129 @@
+<%- include('../partials/head', { charts: true }) %>
+<%- include('../partials/cart') %>
+<%
+  const recent = orders.slice(0, 10);
+  // Spending per month (last 6 months that have orders)
+  const byMonth = {};
+  orders.filter(o => o.status !== 'cancelled').forEach(o => {
+    const k = String(o.created_at).slice(0, 7);
+    byMonth[k] = (byMonth[k] || 0) + Number(o.total_amount || 0);
+  });
+  const months = Object.keys(byMonth).sort().slice(-6);
+  const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const statusList = ['delivered','shipped','processing','pending','cancelled'];
+  const statusCounts = statusList.map(s => orders.filter(o => o.status === s).length);
+%>
+
+<div class="dashboard-layout">
+  <%- include('../partials/account-sidebar') %>
+
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>Welcome back, <%= String(user.name).split(' ')[0] %>! 👋</h1>
+      <p>Here's your shopping activity overview</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-icon">📦</div>
+        <h3>Total Orders</h3>
+        <div class="value"><%= orders.length %></div>
+        <div class="change">↑ All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">💰</div>
+        <h3>Total Spent</h3>
+        <div class="value">₹<%= h.money(totalSpent) %></div>
+        <div class="change">↑ All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">❤️</div>
+        <h3>Wishlist Items</h3>
+        <div class="value" id="wishlistCount">-</div>
+        <div class="change">Saved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">⭐</div>
+        <h3>Member Since</h3>
+        <div class="value" style="font-size:16px"><%= memberSince %></div>
+        <div class="change">OmniMart Member</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Spending Overview</h3>
+        <canvas id="spendingChart" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Order Status</h3>
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+
+    <div class="data-table">
+      <h3>Recent Orders</h3>
+      <% if (!recent.length) { %>
+        <div style="text-align:center;padding:40px;color:var(--text-muted)">
+          <div style="font-size:40px;margin-bottom:8px">📦</div>
+          <p>No orders yet. <a href="/products" style="color:var(--primary)">Start shopping!</a></p>
+        </div>
+      <% } else { %>
+      <table>
+        <thead>
+          <tr><th>Order ID</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <% recent.forEach(order => { %>
+          <tr>
+            <td>#<%= order.id %></td>
+            <td><%= h.fmtDate(order.created_at) %></td>
+            <td>₹<%= h.money(order.total_amount) %></td>
+            <td><%= order.payment_method || 'COD' %></td>
+            <td><span class="status-badge status-<%= order.status %>"><%= h.ucfirst(order.status) %></span></td>
+            <td><a href="/account/orders#order-<%= order.id %>" style="color:var(--primary);font-size:13px">View →</a></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<script>
+document.getElementById('wishlistCount').textContent =
+  (JSON.parse(localStorage.getItem('omnimart_wishlist')) || []).length;
+
+new Chart(document.getElementById('spendingChart'), {
+  type: 'line',
+  data: {
+    labels: <%- h.json(months.map(m => MN[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(2, 4))) %>,
+    datasets: [{
+      label: 'Spending (₹)',
+      data: <%- h.json(months.map(m => Math.round(byMonth[m]))) %>,
+      borderColor: '#FF4F18', backgroundColor: 'rgba(255,79,24,0.1)',
+      fill: true, tension: 0.4, pointBackgroundColor: '#FF4F18'
+    }]
+  },
+  options: {
+    plugins: { legend: { labels: { color: '#A0A0B8' } } },
+    scales: {
+      x: { ticks: { color: '#606078' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: { ticks: { color: '#606078' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Delivered','Shipped','Processing','Pending','Cancelled'],
+    datasets: [{ data: <%- h.json(statusCounts) %>, backgroundColor: ['#22C55E','#3b82f6','#F59E0B','#606078','#EF4444'] }]
+  },
+  options: { plugins: { legend: { labels: { color: '#A0A0B8' } } } }
+});
+</script>
+<script src="/js/script.js"></script>
+</body>
+</html>

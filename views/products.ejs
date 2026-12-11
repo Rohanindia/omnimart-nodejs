@@ -1,0 +1,95 @@
+<%- include('partials/head') %>
+<%- include('partials/cart') %>
+<% const sortUrl = '/products?category=' + encodeURIComponent(category) + (search ? '&search=' + encodeURIComponent(search) : '') + '&sort='; %>
+
+<div class="products-layout">
+  <aside class="filters-panel">
+    <h3>🔧 Filters</h3>
+
+    <div class="filter-section">
+      <h4>Category</h4>
+      <% Object.entries(categoryLabels).forEach(([slug, label]) => { %>
+        <div class="filter-option">
+          <input type="radio" name="cat_filter" value="<%= slug %>" <%= category === slug ? 'checked' : '' %>
+            onchange="location.href='/products?category='+this.value">
+          <span><%= label %></span>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="filter-section">
+      <h4>Sort By</h4>
+      <select class="sort-select" style="width:100%" onchange="location.href=<%= h.json(sortUrl) %>+this.value">
+        <option value="default" <%= sort === 'default' ? 'selected' : '' %>>Default</option>
+        <option value="price_low" <%= sort === 'price_low' ? 'selected' : '' %>>Price: Low to High</option>
+        <option value="price_high" <%= sort === 'price_high' ? 'selected' : '' %>>Price: High to Low</option>
+        <option value="rating" <%= sort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+      </select>
+    </div>
+  </aside>
+
+  <div class="products-main">
+    <div class="products-toolbar">
+      <div>
+        <h2><%= pageTitle %></h2>
+        <p class="products-count"><%= products.length %> product<%= products.length != 1 ? 's' : '' %> found</p>
+      </div>
+      <select class="sort-select" onchange="location.href=<%= h.json(sortUrl) %>+this.value">
+        <option value="default">Sort: Default</option>
+        <option value="price_low" <%= sort === 'price_low' ? 'selected' : '' %>>Price: Low → High</option>
+        <option value="price_high" <%= sort === 'price_high' ? 'selected' : '' %>>Price: High → Low</option>
+        <option value="rating" <%= sort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+      </select>
+    </div>
+
+    <% if (!products.length) { %>
+      <div style="text-align:center;padding:80px 20px;color:var(--text-muted)">
+        <div style="font-size:60px;margin-bottom:16px">🔍</div>
+        <h3 style="margin-bottom:8px">No products found</h3>
+        <p>Try adjusting your search or filters</p>
+        <a href="/products" class="btn-primary" style="margin-top:20px;display:inline-flex">View All Products</a>
+      </div>
+    <% } else { %>
+    <div class="product-grid">
+      <% products.forEach(p => { const d = h.discount(p); %>
+        <div class="product-card">
+          <a href="/product/<%= p.id %>">
+            <div class="product-img-wrap">
+              <img src="<%= h.img(p.image) %>" alt="<%= p.name %>" loading="lazy" onerror="this.onerror=null;this.src='<%= h.FALLBACK_IMG %>'">
+              <% if (d > 0) { %><span class="product-badge sale"><%= d %>% OFF</span><% } %>
+              <button class="product-wishlist" title="Wishlist" onclick="toggleWishlist(event, <%= p.id %>)">♡</button>
+            </div>
+          </a>
+          <div class="product-info">
+            <% if (p.brand) { %><div class="product-brand"><%= p.brand %></div><% } %>
+            <a href="/product/<%= p.id %>"><div class="product-name"><%= p.name %></div></a>
+            <div class="product-rating">
+              <span class="stars"><%= h.stars(p.rating) %></span>
+              <span class="rating-count">(<%= h.money(p.reviews_count) %>)</span>
+            </div>
+            <div class="product-pricing">
+              <div>
+                <span class="product-price">₹<%= h.money(p.price) %></span>
+                <% if (d > 0) { %><br><span class="product-original">₹<%= h.money(p.original_price) %></span><% } %>
+              </div>
+              <% if (d > 0) { %><span class="product-discount">Save <%= d %>%</span><% } %>
+            </div>
+            <button class="add-to-cart-btn" onclick="addProductToCart(<%= h.json(p) %>)">🛒 Add to Cart</button>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/script.js"></script>
+<script>
+function addProductToCart(product) {
+  addToCartDirect(product);
+  openCart();
+}
+</script>
+</body>
+</html>

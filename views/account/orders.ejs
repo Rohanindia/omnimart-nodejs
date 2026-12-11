@@ -1,0 +1,69 @@
+<%- include('../partials/head') %>
+<%- include('../partials/cart') %>
+
+<% if (success) { %>
+<div style="background:rgba(34,197,94,0.15);border:1px solid #22C55E;border-radius:12px;padding:16px 24px;max-width:900px;margin:20px auto;display:flex;align-items:center;gap:12px;color:#22C55E;font-weight:600;">
+  ✅ Order #<%= orderId %> placed successfully! Your order is now pending.
+</div>
+<% } %>
+
+<div class="dashboard-layout">
+  <%- include('../partials/account-sidebar') %>
+
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>📦 My Orders</h1>
+      <p><%= orders.length %> order<%= orders.length != 1 ? 's' : '' %> placed</p>
+    </div>
+
+    <% if (!orders.length) { %>
+      <div style="text-align:center;padding:80px;color:var(--text-muted)">
+        <div style="font-size:60px;margin-bottom:16px">📦</div>
+        <h3 style="margin-bottom:8px">No orders yet</h3>
+        <p style="margin-bottom:24px">You haven't placed any orders yet.</p>
+        <a href="/products" class="btn-primary">Start Shopping →</a>
+      </div>
+    <% } else { %>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <% orders.forEach(order => { %>
+        <div id="order-<%= order.id %>" style="background:var(--dark-3);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+          <div style="padding:16px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div style="display:flex;gap:30px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">ORDER ID</div>
+                <div style="font-weight:600">#<%= order.id %></div>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">DATE</div>
+                <div style="font-weight:600"><%= h.fmtDate(order.created_at) %></div>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">TOTAL</div>
+                <div style="font-weight:600;color:var(--primary)">₹<%= h.money(order.total_amount) %></div>
+              </div>
+            </div>
+            <span class="status-badge status-<%= order.status %>"><%= h.ucfirst(order.status) %></span>
+          </div>
+          <div style="padding:16px 24px">
+            <% order.items.forEach(item => { %>
+            <div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+              <img src="<%= h.img(item.image) %>" style="width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--dark-4)"
+                   onerror="this.onerror=null;this.src='<%= h.FALLBACK_IMG %>'">
+              <div style="flex:1">
+                <div style="font-size:14px;font-weight:500"><%= item.name %></div>
+                <div style="font-size:12px;color:var(--text-muted)">Qty: <%= item.quantity %></div>
+              </div>
+              <div style="font-size:14px;font-weight:600">₹<%= h.money(item.price * item.quantity) %></div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+</div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

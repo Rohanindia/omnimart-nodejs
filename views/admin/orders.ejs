@@ -1,0 +1,50 @@
+<%- include('../partials/head') %>
+<%- include('../partials/cart') %>
+
+<div class="dashboard-layout">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="dashboard-content">
+    <div class="dashboard-header">
+      <h1>📦 All Orders</h1>
+      <p><%= orders.length %> total orders</p>
+    </div>
+
+    <div class="data-table">
+      <h3>Orders Management</h3>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Customer</th><th>Email</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% if (!orders.length) { %>
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px">No orders yet</td></tr>
+          <% } else { orders.forEach(o => { %>
+          <tr id="order-<%= o.id %>">
+            <td>#<%= o.id %></td>
+            <td><%= o.user_name %></td>
+            <td style="color:var(--text-muted)"><%= o.email %></td>
+            <td>₹<%= h.money(o.total_amount) %></td>
+            <td><%= h.fmtDate(o.created_at) %></td>
+            <td>
+              <form method="POST" action="/admin/orders/status" style="display:inline">
+                <input type="hidden" name="order_id" value="<%= o.id %>">
+                <select name="status" onchange="this.form.submit()"
+                  style="background:var(--dark-4);border:1px solid var(--border);color:white;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer">
+                  <% statuses.forEach(s => { %>
+                    <option value="<%= s %>" <%= o.status === s ? 'selected' : '' %>><%= h.ucfirst(s) %></option>
+                  <% }) %>
+                </select>
+              </form>
+            </td>
+          </tr>
+          <% }) } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<%- include('partials/head') %>
+<%- include('partials/cart') %>
+<% const d = h.discount(product); %>
+
+<div class="product-detail">
+  <div style="margin-bottom:24px;font-size:13px;color:var(--text-muted)">
+    <a href="/" style="color:var(--text-muted)">Home</a> /
+    <a href="/products?category=<%= encodeURIComponent(product.category || '') %>" style="color:var(--text-muted)"><%= h.ucfirst(product.category) %></a> /
+    <span style="color:var(--text-primary)"><%= product.name %></span>
+  </div>
+
+  <div class="product-detail-grid">
+    <div>
+      <img class="product-detail-img" src="<%= h.img(product.image) %>" alt="<%= product.name %>"
+           onerror="this.onerror=null;this.src='<%= h.FALLBACK_IMG %>'">
+    </div>
+    <div class="product-detail-info">
+      <% if (product.brand) { %><div class="product-detail-brand"><%= product.brand %></div><% } %>
+
+      <h1 class="product-detail-name"><%= product.name %></h1>
+
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="stars" style="font-size:18px"><%= h.stars(product.rating) %></span>
+        <span style="color:var(--text-muted);font-size:14px"><%= product.reviews_count %> reviews</span>
+        <% if (Number(product.stock) > 0) { %>
+          <span style="color:var(--success);font-size:13px;font-weight:600">✓ In Stock</span>
+        <% } else { %>
+          <span style="color:var(--danger);font-size:13px;font-weight:600">Out of Stock</span>
+        <% } %>
+      </div>
+
+      <div class="product-detail-price">
+        <span class="price">₹<%= h.money(product.price) %></span>
+        <% if (d > 0) { %>
+          <span class="original">₹<%= h.money(product.original_price) %></span>
+          <span class="discount"><%= d %>% OFF</span>
+        <% } %>
+      </div>
+
+      <p class="product-detail-desc"><%= product.description || 'Premium quality product available at best price. Fast delivery and secure payment guaranteed. Shop with confidence on OmniMart.' %></p>
+
+      <div class="product-detail-actions">
+        <button class="btn-primary" onclick="addToCartAndOpen()">🛒 Add to Cart</button>
+        <button class="btn-primary" style="background:var(--accent);flex:0.5" onclick="buyNow()">⚡ Buy Now</button>
+      </div>
+
+      <div class="product-detail-meta">
+        <div class="meta-item"><span class="meta-icon">🚀</span> Free Delivery</div>
+        <div class="meta-item"><span class="meta-icon">↩️</span> 30-Day Returns</div>
+        <div class="meta-item"><span class="meta-icon">🔒</span> Secure Payment</div>
+        <div class="meta-item"><span class="meta-icon">✅</span> 100% Genuine</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/script.js"></script>
+<script>
+const thisProduct = <%- h.json(product) %>;
+function addToCartAndOpen() {
+  addToCartDirect(thisProduct);
+  openCart();
+}
+function buyNow() {
+  addToCartAndOpen();
+  setTimeout(() => window.location.href = '/checkout', 300);
+}
+</script>
+</body>
+</html>
